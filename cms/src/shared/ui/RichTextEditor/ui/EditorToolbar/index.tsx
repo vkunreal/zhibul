@@ -4,6 +4,7 @@ import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted'
 import FormatListNumberedIcon from '@mui/icons-material/FormatListNumbered'
 import FormatQuoteIcon from '@mui/icons-material/FormatQuote'
 import HorizontalRuleIcon from '@mui/icons-material/HorizontalRule'
+import KeyboardReturnIcon from '@mui/icons-material/KeyboardReturn'
 import RedoIcon from '@mui/icons-material/Redo'
 import UndoIcon from '@mui/icons-material/Undo'
 import {
@@ -99,6 +100,12 @@ export const EditorToolbar = ({ editor, disabled }: EditorToolbarProps) => {
         disabled={disabled}
         onClick={() => editor.chain().focus().setHorizontalRule().run()}
         icon={<HorizontalRuleIcon fontSize='small' />}
+      />
+      <ToolbarButton
+        title='Перенос строки'
+        disabled={disabled || !editor.can().setHardBreak()}
+        onClick={() => editor.chain().focus().setHardBreak().run()}
+        icon={<KeyboardReturnIcon fontSize='small' />}
       />
 
       <Divider orientation='vertical' flexItem className={s.divider} />
