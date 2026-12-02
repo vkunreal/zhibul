@@ -1,11 +1,12 @@
 import { apiGet } from '@/shared/api'
 
-import { Product, ProductOption } from '..'
+import { CategoryItemsQuery, Product, ProductOption, ProductsPage } from '..'
 
 export const productsApi = {
   endpoints: {
     products: '/api/items/',
-    categoryItems: (slug: string) => `/api/items/${slug}`,
+    categoryItems: (slug: string, { page, limit }: CategoryItemsQuery) =>
+      `/api/items/${slug}?page=${page}&limit=${limit}`,
     product: (slug: string) => `/api/item/${slug}`,
     productOptions: (id: number) => `/api/options/${id}`,
   },
@@ -16,10 +17,20 @@ export const productsApi = {
     return products || []
   },
 
-  async getCategoryItems(slug: string) {
-    const products = await apiGet<Product[]>(this.endpoints.categoryItems(slug))
+  async getCategoryItems(
+    slug: string,
+    query: CategoryItemsQuery,
+  ): Promise<ProductsPage> {
+    const response = await apiGet<ProductsPage>(
+      this.endpoints.categoryItems(slug, query),
+    )
 
-    return products || []
+    return {
+      data: response?.data ?? [],
+      count: response?.count ?? 0,
+      next: response?.next ?? null,
+      prev: response?.prev ?? null,
+    }
   },
 
   async getProduct(slug: string) {

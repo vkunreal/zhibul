@@ -40,9 +40,22 @@ Delete category
 
 # Items
 
-### GET `/api/items/:(category_id)||(null)`
+### GET `/api/items/`
 
-Get items by category id or get all items
+Get all active items
+
+### GET `/api/items/:category_url?page=1&limit=50`
+
+Get one page of active items in a category. `limit` defaults to 50.
+
+```
+{
+  data: Item[]
+  count: number
+  next: string | null
+  prev: string | null
+}
+```
 
 ### GET `/api/item/:id`
 

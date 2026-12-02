@@ -51,3 +51,15 @@ export interface Product {
   menuOptions: ProductOption[]
   files: ProductFile[]
 }
+
+export interface ProductsPage {
+  data: Product[]
+  count: number
+  next: string | null
+  prev: string | null
+}
+
+export interface CategoryItemsQuery {
+  page: number
+  limit: number
+}

@@ -6,6 +6,11 @@ import {
   useCategories,
 } from '@/entities/category'
 import { productsApi } from '@/entities/product'
+import {
+  getTotalPages,
+  PaginationSearchParams,
+  parsePagination,
+} from '@/features/paginate'
 import { Breadcrumbs, buildBreadcrumbs } from '@/shared/ui'
 import { CategoryList } from '@/widgets/category'
 import { ProductList } from '@/widgets/product'
@@ -52,14 +57,22 @@ export default async function CategoryPage({
   searchParams,
 }: {
   params: Promise<{ category_slug: string }>
-  searchParams: Promise<{ view?: 'grid' | 'list' }>
+  searchParams: Promise<{ view?: 'grid' | 'list' } & PaginationSearchParams>
 }) {
   const { category_slug } = await params
-  const { view = 'grid' } = (await searchParams) ?? {}
+  const { view = 'grid', ...query } = (await searchParams) ?? {}
+  const pagination = parsePagination(query)
   const { categories, category } = await useCategories(category_slug)
-  const categoryItems = await productsApi.getCategoryItems(category_slug)
+  const { data: categoryItems, count } = await productsApi.getCategoryItems(
+    category_slug,
+    pagination,
+  )
 
   if (!categories || !category || !category.active) {
+    notFound()
+  }
+
+  if (count && pagination.page > getTotalPages(count, pagination.limit)) {
     notFound()
   }
 
@@ -69,7 +82,7 @@ export default async function CategoryPage({
 
   let page = 'products'
 
-  if (!categoryItems.length && undercategories.length) {
+  if (!count && undercategories.length) {
     page = 'categories'
   }
 
@@ -84,7 +97,13 @@ export default async function CategoryPage({
       />
 
       {page === 'products' ? (
-        <ProductList products={categoryItems} currentView={view} />
+        <ProductList
+          products={categoryItems}
+          currentView={view}
+          page={pagination.page}
+          limit={pagination.limit}
+          count={count}
+        />
       ) : (
         <CategoryList categories={undercategories} />
       )}

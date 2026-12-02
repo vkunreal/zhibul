@@ -12,6 +12,8 @@ const {
 } = require('../utils/endpointSplitUrls')
 const { buildDisplayPrice } = require('../utils/displayPrice')
 
+const CATEGORY_ITEMS_LIMIT = 50
+
 const isItemActive = (item) => !!Number(item?.is_active)
 
 const testItem = (item) => {
@@ -110,27 +112,48 @@ class ItemsController {
   }
 
   async getItemsFromUrl(req, res) {
-    const items = await ItemsServices.getItemsFromCategoryUrl(
-      req.params.category_url,
-      { onlyActive: true },
+    const page = Math.max(parseInt(req.query.page, 10) || 1, 1)
+    const limit = Math.max(
+      parseInt(req.query.limit, 10) || CATEGORY_ITEMS_LIMIT,
+      1,
     )
-    const valutes = await ValutesServices.getAllValutes()
 
-    for (let i = 0; i < items.length; i++) {
-      const itemId = items[i].id
-      const images = await ItemsServices.getItemImages(itemId)
-      const itemOptions = await OptionsServices.getOptionsByItemId(itemId)
-      const itemFiles = await FilesServices.getFilesByItemId(itemId)
-      const itemElem = items[i]
-      const valute = valutes.find((v) => v.id === itemElem.valute_id)?.value
+    try {
+      const [{ items, count }, valutes] = await Promise.all([
+        ItemsServices.getActiveItemsFromCategoryUrlSplitted(
+          req.params.category_url,
+          page,
+          limit,
+        ),
+        ValutesServices.getAllValutes(),
+      ])
 
-      items[i].images = images
-      items[i].menuOptions = itemOptions.filter((op) => !!op.show_menu)
-      items[i].files = itemFiles
-      items[i].display_price = buildDisplayPrice(itemElem, valute)
+      for (let i = 0; i < items.length; i++) {
+        const itemId = items[i].id
+        const images = await ItemsServices.getItemImages(itemId)
+        const itemOptions = await OptionsServices.getOptionsByItemId(itemId)
+        const itemFiles = await FilesServices.getFilesByItemId(itemId)
+        const itemElem = items[i]
+        const valute = valutes.find((v) => v.id === itemElem.valute_id)?.value
+
+        items[i].images = images
+        items[i].menuOptions = itemOptions.filter((op) => !!op.show_menu)
+        items[i].files = itemFiles
+        items[i].display_price = buildDisplayPrice(itemElem, valute)
+      }
+
+      const endpointURL = getEndpoint(req)
+
+      res.status(200).json({
+        data: items,
+        count,
+        prev: createPrevURL(endpointURL, page, limit),
+        next: createNextUrl(endpointURL, page, limit, count),
+      })
+    } catch (e) {
+      console.error(e)
+      res.status(500).json({ data: [], count: 0, prev: null, next: null })
     }
-
-    res.status(200).json(items)
   }
 
   async getItemsWithoutImages(req, res) {
@@ -203,7 +226,9 @@ class ItemsController {
       res.status(200).json(result)
     } catch (e) {
       if (e.codeTaken) {
-        return res.status(409).json({ status: false, message: 'Артикул уже занят' })
+        return res
+          .status(409)
+          .json({ status: false, message: 'Артикул уже занят' })
       }
       console.error(e)
       res.status(500).json({ status: false })
@@ -251,7 +276,9 @@ class ItemsController {
       return res.status(201).json(result)
     } catch (e) {
       if (e.codeTaken) {
-        return res.status(409).json({ status: false, message: 'Артикул уже занят' })
+        return res
+          .status(409)
+          .json({ status: false, message: 'Артикул уже занят' })
       }
       console.error(e)
       return res.status(500).json({ status: false })

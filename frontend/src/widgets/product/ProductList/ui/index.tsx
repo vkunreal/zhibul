@@ -1,20 +1,23 @@
 import cn from 'classnames'
 import { FC } from 'react'
 
-import { ProductItem, Product } from '@/entities/product'
+import { ProductItem } from '@/entities/product'
+import { Pagination } from '@/features/paginate'
 import { ViewToggleBlock } from '@/features/toggleView'
 import { Wrapper } from '@/shared/ui'
 
+import { ProductListProps } from './interfaces'
 import styles from './styles.module.scss'
 
-export const ProductList: FC<{
-  products: Product[]
-  currentView: 'grid' | 'list'
-}> = ({ products, currentView }) => {
+export const ProductList: FC<ProductListProps> = ({
+  products,
+  currentView,
+  page,
+  limit,
+  count,
+}) => {
   // Порядок как пришёл с бэкенда (sort_mode категории).
   const items = products ?? []
-
-  console.log(items)
 
   return (
     <Wrapper>
@@ -34,6 +37,8 @@ export const ProductList: FC<{
             />
           ))}
       </section>
+
+      <Pagination page={page} limit={limit} count={count} />
     </Wrapper>
   )
 }

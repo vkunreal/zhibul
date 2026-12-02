@@ -21,3 +21,9 @@
 /public/files/*.PDF
 /logs/*.log
 ./.env
+
+# typescript
+*.tsbuildinfo
+
+# prisma
+/generated/

@@ -78,7 +78,8 @@ const queryItems = `
 const SORT_MODE_ORDER_BY = {
   manual: 'it.position ASC, it.id ASC',
   alphabet: 'it.name ASC',
-  random: 'RAND()',
+  // Сид меняется раз в сутки: страницы одной выдачи не повторяют и не теряют товары.
+  random: 'RAND(TO_DAYS(NOW())), it.id ASC',
   price_asc:
     'COALESCE(CAST(NULLIF(it.price, "") AS DECIMAL(12,2)), it.purchase_price * IFNULL(it.profitabilaty, 1)) ASC, it.id ASC',
   price_desc:
@@ -281,6 +282,33 @@ class ItemsServices {
     } catch (e) {
       console.error(e)
     }
+  }
+
+  async getActiveItemsFromCategoryUrlSplitted(category_url, page, limit) {
+    const safeUrl = String(category_url)
+    const category = await request(
+      'SELECT sort_mode FROM categories WHERE url = ? LIMIT 1',
+      [safeUrl],
+      (res) => res[0][0],
+    )
+    const orderBy =
+      SORT_MODE_ORDER_BY[category?.sort_mode] || SORT_MODE_ORDER_BY.manual
+    const query = queryItemsByCategoryUrl({ onlyActive: true })
+
+    const [items, { count }] = await Promise.all([
+      request(`${query} ORDER BY ${orderBy} LIMIT ? OFFSET ?`, [
+        safeUrl,
+        limit,
+        (page - 1) * limit,
+      ]),
+      request(
+        `SELECT COUNT(*) as count FROM (${query}) as category_items`,
+        [safeUrl],
+        (res) => res[0][0],
+      ),
+    ])
+
+    return { items, count: Number(count) }
   }
 
   async getItemImages(item_id) {

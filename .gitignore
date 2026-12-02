@@ -1,1 +1,7 @@
 .env
+
+# typescript
+*.tsbuildinfo
+
+# prisma
+**/generated/prisma/
