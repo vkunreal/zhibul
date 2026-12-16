@@ -319,6 +319,8 @@ class ItemsServices {
   // Каждое слово запроса должно встретиться в названии: «шуруповерт 40 вт»
   // находит «Шуруповерт 44ТВА 40Вт». Слова приходят уже основами («болты» → «болт»),
   // поэтому LIKE по подстроке ловит и единственное, и множественное число.
+  // TODO(временно): карточка на витрине без фото не рисуется, поэтому такие
+  // товары в выдачу не попадают. Убрать, когда пустые карточки научатся показываться.
   //
   // Поиск по другим полям (артикул, бренд, описание): вместо `it.name LIKE ?`
   // на каждое слово ставить `(it.name LIKE ? OR it.code LIKE ? OR it.brand LIKE ?)`
@@ -332,7 +334,13 @@ class ItemsServices {
     const termsFilter = terms.map(() => 'it.name LIKE ?').join(' AND ')
     const query = queryItems.replace(
       'GROUP BY it.id',
-      `WHERE it.is_active = 1 AND ${termsFilter}\n  GROUP BY it.id`,
+      `WHERE it.is_active = 1 AND ${termsFilter}
+    -- TODO(временно): только товары с картинкой. Убрать, когда карточки без фото смогут отображаться.
+    AND EXISTS (
+      SELECT 1 FROM images im
+      WHERE im.item_id = it.id AND TRIM(im.src) <> ''
+    )
+  GROUP BY it.id`,
     )
 
     // Выше товары, где запрос встречается целиком, затем те, что начинаются
