@@ -58,6 +58,7 @@ export const HEADER_LINKS = [
 ]
 
 export const CATALOG_LABEL = 'Каталог'
+export const CATALOG_PATH = '/katalog'
 
 /** Сколько товаров показывать в выпадающем списке под поиском. */
 export const SEARCH_PREVIEW_LIMIT = 6
