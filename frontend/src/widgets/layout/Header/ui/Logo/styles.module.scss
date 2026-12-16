@@ -1,0 +1,15 @@
+.logo {
+  display: flex;
+  align-items: center;
+}
+
+// Исходник белый на прозрачном фоне, на светлой шапке он нужен чёрным.
+.image {
+  width: 108px;
+  height: auto;
+  filter: brightness(0);
+
+  @include laptop {
+    width: 135px;
+  }
+}

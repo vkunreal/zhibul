@@ -2,6 +2,7 @@ const fs = require('fs/promises')
 const path = require('path')
 
 const { request } = require('../db/database')
+const { escapeLike } = require('../utils/search')
 const { writeLog } = require('../writeLog')
 
 const publicDir = path.resolve(__dirname, '..', 'public')
@@ -183,7 +184,10 @@ const queryItemById = `
 
 const toSqlBool = (value) => (value ? 1 : 0)
 
-const normalizeCode = (code) => String(code ?? '').trim().slice(0, 6)
+const normalizeCode = (code) =>
+  String(code ?? '')
+    .trim()
+    .slice(0, 6)
 
 const codeTakenError = () => {
   const error = new Error('Артикул уже занят')
@@ -193,7 +197,8 @@ const codeTakenError = () => {
 
 const isCodeDuplicate = (error) =>
   error?.codeTaken ||
-  (error?.code === 'ER_DUP_ENTRY' && String(error.sqlMessage ?? error.message).includes('code'))
+  (error?.code === 'ER_DUP_ENTRY' &&
+    String(error.sqlMessage ?? error.message).includes('code'))
 
 class ItemsServices {
   // get all items from db
@@ -304,6 +309,51 @@ class ItemsServices {
       request(
         `SELECT COUNT(*) as count FROM (${query}) as category_items`,
         [safeUrl],
+        (res) => res[0][0],
+      ),
+    ])
+
+    return { items, count: Number(count) }
+  }
+
+  // Каждое слово запроса должно встретиться в названии: «шуруповерт 40 вт»
+  // находит «Шуруповерт 44ТВА 40Вт». Слова приходят уже основами («болты» → «болт»),
+  // поэтому LIKE по подстроке ловит и единственное, и множественное число.
+  //
+  // Поиск по другим полям (артикул, бренд, описание): вместо `it.name LIKE ?`
+  // на каждое слово ставить `(it.name LIKE ? OR it.code LIKE ? OR it.brand LIKE ?)`
+  // и повторять параметр столько раз, сколько полей. Артикул лучше сравнивать
+  // с исходным вводом без стемминга и по префиксу (`it.code LIKE 'ввод%'`),
+  // а совпадение по нему поднимать в ORDER BY выше совпадения по названию.
+  // Если товаров и полей станет много — FULLTEXT-индекс с ngram parser
+  // и MATCH ... AGAINST в BOOLEAN MODE вместо цепочки LIKE.
+  async searchActiveItems(terms, phrase, page, limit) {
+    const likeTerms = terms.map((term) => `%${escapeLike(term)}%`)
+    const termsFilter = terms.map(() => 'it.name LIKE ?').join(' AND ')
+    const query = queryItems.replace(
+      'GROUP BY it.id',
+      `WHERE it.is_active = 1 AND ${termsFilter}\n  GROUP BY it.id`,
+    )
+
+    // Выше товары, где запрос встречается целиком, затем те, что начинаются
+    // с первого слова, затем более короткие названия.
+    const orderBy = `
+      it.name LIKE ? DESC,
+      it.name LIKE ? DESC,
+      CHAR_LENGTH(it.name) ASC,
+      it.id ASC`
+    const orderParams = [`%${escapeLike(phrase)}%`, `${escapeLike(terms[0])}%`]
+
+    const [items, { count }] = await Promise.all([
+      request(`${query} ORDER BY ${orderBy} LIMIT ? OFFSET ?`, [
+        ...likeTerms,
+        ...orderParams,
+        limit,
+        (page - 1) * limit,
+      ]),
+      request(
+        `SELECT COUNT(*) as count FROM (${query}) as found_items`,
+        likeTerms,
         (res) => res[0][0],
       ),
     ])

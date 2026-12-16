@@ -11,8 +11,25 @@ const {
   createNextUrl,
 } = require('../utils/endpointSplitUrls')
 const { buildDisplayPrice } = require('../utils/displayPrice')
+const { toSearchTerms, MAX_QUERY_LENGTH } = require('../utils/search')
 
 const CATEGORY_ITEMS_LIMIT = 50
+const SEARCH_ITEMS_LIMIT = 20
+const SEARCH_ITEMS_MAX_LIMIT = 100
+
+const attachCardData = async (items, valutes) => {
+  for (const item of items) {
+    const images = await ItemsServices.getItemImages(item.id)
+    const itemOptions = await OptionsServices.getOptionsByItemId(item.id)
+    const itemFiles = await FilesServices.getFilesByItemId(item.id)
+    const valute = valutes.find((v) => v.id === item.valute_id)?.value
+
+    item.images = images
+    item.menuOptions = itemOptions.filter((op) => !!op.show_menu)
+    item.files = itemFiles
+    item.display_price = buildDisplayPrice(item, valute)
+  }
+}
 
 const isItemActive = (item) => !!Number(item?.is_active)
 
@@ -128,19 +145,7 @@ class ItemsController {
         ValutesServices.getAllValutes(),
       ])
 
-      for (let i = 0; i < items.length; i++) {
-        const itemId = items[i].id
-        const images = await ItemsServices.getItemImages(itemId)
-        const itemOptions = await OptionsServices.getOptionsByItemId(itemId)
-        const itemFiles = await FilesServices.getFilesByItemId(itemId)
-        const itemElem = items[i]
-        const valute = valutes.find((v) => v.id === itemElem.valute_id)?.value
-
-        items[i].images = images
-        items[i].menuOptions = itemOptions.filter((op) => !!op.show_menu)
-        items[i].files = itemFiles
-        items[i].display_price = buildDisplayPrice(itemElem, valute)
-      }
+      await attachCardData(items, valutes)
 
       const endpointURL = getEndpoint(req)
 
@@ -149,6 +154,44 @@ class ItemsController {
         count,
         prev: createPrevURL(endpointURL, page, limit),
         next: createNextUrl(endpointURL, page, limit, count),
+      })
+    } catch (e) {
+      console.error(e)
+      res.status(500).json({ data: [], count: 0, prev: null, next: null })
+    }
+  }
+
+  // GET /api/search?q=болты&page=1&limit=20
+  async searchItems(req, res) {
+    const q = String(req.query.q || '')
+      .trim()
+      .slice(0, MAX_QUERY_LENGTH)
+    const terms = toSearchTerms(q)
+    const page = Math.max(parseInt(req.query.page, 10) || 1, 1)
+    const limit = Math.min(
+      Math.max(parseInt(req.query.limit, 10) || SEARCH_ITEMS_LIMIT, 1),
+      SEARCH_ITEMS_MAX_LIMIT,
+    )
+
+    if (!terms.length) {
+      return res.status(200).json({ data: [], count: 0, prev: null, next: null })
+    }
+
+    try {
+      const [{ items, count }, valutes] = await Promise.all([
+        ItemsServices.searchActiveItems(terms, q, page, limit),
+        ValutesServices.getAllValutes(),
+      ])
+
+      await attachCardData(items, valutes)
+
+      const endpointURL = getEndpoint(req)
+
+      res.status(200).json({
+        data: items,
+        count,
+        prev: createPrevURL(endpointURL, page, limit, { q }),
+        next: createNextUrl(endpointURL, page, limit, count, { q }),
       })
     } catch (e) {
       console.error(e)

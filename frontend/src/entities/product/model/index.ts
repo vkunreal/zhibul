@@ -63,3 +63,7 @@ export interface CategoryItemsQuery {
   page: number
   limit: number
 }
+
+export interface SearchItemsQuery extends CategoryItemsQuery {
+  q: string
+}

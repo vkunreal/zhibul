@@ -8,6 +8,18 @@
   }
 }
 
+.media {
+  display: block;
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 350px;
+  margin: 0 auto;
+
+  @include laptop {
+    margin: 0;
+  }
+}
+
 .content {
   width: 100%;
   @include laptop {

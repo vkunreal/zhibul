@@ -57,6 +57,10 @@ Get one page of active items in a category. `limit` defaults to 50.
 }
 ```
 
+### GET `/api/search?q=болты&page=1&limit=20`
+
+Search active items by name. Every word of `q` must appear in the name, in any order; numbers and units are split (`40вт` = `40 вт`), and words are reduced to their stem, so `болты` finds `болт`. `limit` defaults to 20, max 100. Response has the same shape as the category page; empty `q` returns an empty page.
+
 ### GET `/api/item/:id`
 
 Get item by id

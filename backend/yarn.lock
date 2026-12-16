@@ -1300,6 +1300,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"snowball-stemmers@npm:0.6.0":
+  version: 0.6.0
+  resolution: "snowball-stemmers@npm:0.6.0"
+  checksum: 10c0/36cdd4f24fd0651cfd0e4f9dd96719831b44e5c552b36645a13bc9c395f3aa610f2a8da03ff5027a50d025993d1c5d19ccbebc23bd5d45686eb6aa457e896cd8
+  languageName: node
+  linkType: hard
+
 "sqlstring@npm:^2.3.2":
   version: 2.3.3
   resolution: "sqlstring@npm:2.3.3"
@@ -1488,5 +1495,6 @@ __metadata:
     jsonwebtoken: "npm:^9.0.3"
     mysql2: "npm:^2.3.3"
     nodemon: "npm:^2.0.19"
+    snowball-stemmers: "npm:0.6.0"
   languageName: unknown
   linkType: soft

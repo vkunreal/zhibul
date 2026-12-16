@@ -22,6 +22,9 @@
 /logs/*.log
 ./.env
 
+# macOS
+**/.DS_Store
+
 # typescript
 *.tsbuildinfo
 

@@ -1,0 +1,34 @@
+.summary {
+  font-size: 15px;
+  line-height: 1.6;
+  color: $colorGrey;
+}
+
+.count {
+  display: inline-block;
+  min-width: 28px;
+  padding: 0 8px;
+  border-radius: 12px;
+  font-weight: 700;
+  text-align: center;
+  color: $primaryGrey;
+  background: $colorThird;
+}
+
+.query {
+  font-weight: 600;
+  color: $primaryGrey;
+  overflow-wrap: anywhere;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.emptyTitle {
+  font-size: 18px;
+  font-weight: 500;
+  color: $primaryGrey;
+}

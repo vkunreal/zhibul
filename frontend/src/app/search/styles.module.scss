@@ -1,0 +1,37 @@
+.page {
+  flex-grow: 1;
+  min-height: 100%;
+  background: $white;
+}
+
+.hero {
+  margin-bottom: 16px;
+}
+
+.search {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px 8px 28px;
+
+  @include laptop {
+    gap: 20px;
+    padding: 32px 8px 40px;
+  }
+}
+
+.field {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+
+  form {
+    flex-grow: 1;
+    min-width: 0;
+  }
+
+  @include laptop {
+    gap: 12px;
+  }
+}

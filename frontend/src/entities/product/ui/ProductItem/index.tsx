@@ -1,4 +1,5 @@
 import cn from 'classnames'
+import Link from 'next/link'
 import { FC, memo, useMemo } from 'react'
 
 import { Button, ButtonLink, FlexImage, Typography } from '@/shared/ui'
@@ -35,22 +36,24 @@ export const ProductItem: FC<ProductItemProps> = memo(
       return null
     }
 
+    const productHref = `/menu/${category_url}/${url}`
+
     return (
       <article
         className={cn(styles.product, {
           [styles.wide]: isWide,
         })}
       >
-        <FlexImage
-          wrapperClassName={styles.productImage}
-          src={productImage.src}
-          alt={name}
-        />
+        <Link href={productHref} className={styles.productImage}>
+          <FlexImage src={productImage.src} alt={name} />
+        </Link>
 
         <div className={styles.productBody}>
           <div className={styles.productInfo}>
             <Typography tag="h2" size="sm">
-              <span dangerouslySetInnerHTML={{ __html: name }} />
+              <Link href={productHref} className={styles.productName}>
+                <span dangerouslySetInnerHTML={{ __html: name }} />
+              </Link>
             </Typography>
 
             {brand && <ProductOption name="Бренд" value={brand} />}
@@ -71,7 +74,7 @@ export const ProductItem: FC<ProductItemProps> = memo(
 
           <div className={styles.productButtons}>
             <ButtonLink
-              href={`${category_url}/${url}`}
+              href={productHref}
               className={styles.productButton}
               size="small"
               uppercase

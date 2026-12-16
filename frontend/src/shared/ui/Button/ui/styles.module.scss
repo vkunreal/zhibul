@@ -11,8 +11,17 @@
   white-space: nowrap;
 
   &.primary {
-    background: #2c2c2c;
+    background: $colorGraphite;
+    border-color: $colorGraphite;
     color: #fff;
+    transition:
+      background 0.2s,
+      border-color 0.2s;
+
+    &:hover {
+      background: $primaryGrey;
+      border-color: $primaryGrey;
+    }
   }
 
   &.white {

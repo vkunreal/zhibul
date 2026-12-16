@@ -17,6 +17,7 @@ ItemsRouter.get(
   ItemsController.getItemsWithoutImages
 )
 ItemsRouter.get('/countries', ItemsController.getCountries)
+ItemsRouter.get('/search', ItemsController.searchItems)
 
 ItemsRouter.get('/item/id/:id', ItemsController.getItem)
 ItemsRouter.get('/item/code', authenticateToken, ItemsController.isCodeFree)

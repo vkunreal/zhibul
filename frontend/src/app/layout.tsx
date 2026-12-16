@@ -6,7 +6,7 @@ import { ModalProvider } from '@/core/providers'
 import { ScrollToTop } from '@/features/scrollToTop'
 import { SwipeUpButton } from '@/features/swipePageUp'
 import { roboto } from '@/shared/assets'
-import { Footer, Header, Navbar } from '@/widgets/layout'
+import { Footer, Header } from '@/widgets/layout'
 
 import styles from './layout.module.scss'
 import '@/core/styles/globals.scss'
@@ -85,7 +85,6 @@ export default async function RootLayout({
           <SwipeUpButton />
           <div className={styles.app}>
             <Header />
-            <Navbar />
             <main className={styles.main}>{children}</main>
             <Footer />
           </div>
