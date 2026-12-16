@@ -14,7 +14,8 @@
   flex-grow: 1;
   min-width: 0;
   padding: 0 16px;
-  font-size: 15px;
+  // Меньше 16px iOS Safari при фокусе приближает страницу.
+  font-size: 16px;
   color: $primaryGrey;
   background: transparent;
   outline: none;

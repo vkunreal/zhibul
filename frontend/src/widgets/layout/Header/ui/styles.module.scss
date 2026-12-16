@@ -1,5 +1,9 @@
+$headerGap: 12px;
+$mobileLogoHeight: 44px;
+
 .wrapper {
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 1001;
   padding: 12px 8px;
   background: $white;
@@ -14,7 +18,7 @@
     'logo feedback'
     'catalog search';
   align-items: center;
-  gap: 12px;
+  gap: $headerGap;
 }
 
 .logo {
@@ -47,6 +51,12 @@
 }
 
 @include toTablet {
+  // Шапка прилипает, уже прокрутив padding и строку с логотипом,
+  // поэтому у верхнего края остаются каталог, звонок и поиск.
+  .wrapper {
+    top: calc(-1 * (#{$headerGap} + #{$mobileLogoHeight}));
+  }
+
   .header {
     grid-template-columns: 1fr;
     grid-template-areas:
@@ -58,6 +68,7 @@
 
   .logo {
     justify-self: center;
+    height: $mobileLogoHeight;
   }
 
   .catalog {
@@ -78,8 +89,6 @@
 
 @include laptop {
   .wrapper {
-    position: sticky;
-    top: 0;
     padding: 19px 24px;
   }
 
